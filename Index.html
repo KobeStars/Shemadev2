@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexusHub — Roadmap</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080b14; --surface: #0d1120; --surface2: #131929;
+    --border: #1e2840; --border2: #263050; --text: #e2e8f0; --muted: #4a5568;
+    --accent: #7c6dfa; --accent2: #38bdf8;
+    --done: #34d399; --wip: #fbbf24; --todo: #4a5568; --idea: #a78bfa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Syne', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding: 32px 24px 60px;
+    background-image: radial-gradient(ellipse 60% 40% at 80% 10%, rgba(124,109,250,0.07) 0%, transparent 60%), radial-gradient(ellipse 40% 30% at 10% 80%, rgba(56,189,248,0.05) 0%, transparent 60%); }
+
+  /* LOGIN */
+  #login-screen {
+    position: fixed; inset: 0; background: var(--bg); z-index: 999;
+    display: flex; align-items: center; justify-content: center;
+    background-image: radial-gradient(ellipse 60% 40% at 80% 10%, rgba(124,109,250,0.1) 0%, transparent 60%);
+  }
+  .login-box {
+    background: var(--surface); border: 1px solid var(--border2);
+    border-radius: 20px; padding: 40px; width: 360px; max-width: 95vw; text-align: center;
+    animation: pop 0.2s ease;
+  }
+  .login-logo { font-size: 40px; margin-bottom: 12px; }
+  .login-title { font-size: 26px; font-weight: 800; background: linear-gradient(135deg,#fff 30%,var(--accent) 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; margin-bottom: 6px; }
+  .login-sub { font-size: 12px; color: var(--muted); font-family: 'Space Mono', monospace; margin-bottom: 28px; letter-spacing: 2px; }
+  .login-input {
+    width: 100%; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 16px; color: var(--text);
+    font-family: 'Syne', sans-serif; font-size: 15px; outline: none;
+    text-align: center; letter-spacing: 4px; margin-bottom: 12px; transition: border-color 0.2s;
+  }
+  .login-input:focus { border-color: var(--accent); }
+  .login-btn {
+    width: 100%; padding: 12px; background: var(--accent); border: none;
+    border-radius: 10px; color: #fff; font-family: 'Syne', sans-serif;
+    font-size: 15px; font-weight: 700; cursor: pointer; transition: opacity 0.15s;
+  }
+  .login-btn:hover { opacity: 0.85; }
+  .login-error { color: #f87171; font-size: 12px; margin-top: 10px; min-height: 18px; font-family: 'Space Mono', monospace; }
+
+  /* SAVE INDICATOR */
+  #save-indicator {
+    position: fixed; top: 16px; right: 16px; z-index: 100;
+    background: var(--surface); border: 1px solid var(--border2);
+    border-radius: 8px; padding: 6px 14px; font-size: 12px;
+    font-family: 'Space Mono', monospace; color: var(--muted);
+    transition: all 0.3s; opacity: 0;
+  }
+  #save-indicator.saving { opacity: 1; color: var(--wip); border-color: var(--wip); }
+  #save-indicator.saved { opacity: 1; color: var(--done); border-color: var(--done); }
+
+  /* HEADER */
+  header { text-align: center; margin-bottom: 36px; }
+  .logo { display: inline-flex; align-items: center; gap: 10px; font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 4px; text-transform: uppercase; color: var(--accent); margin-bottom: 12px; }
+  .logo::before, .logo::after { content: ''; display: block; width: 40px; height: 1px; background: var(--accent); opacity: 0.4; }
+  h1 { font-size: clamp(28px,5vw,48px); font-weight: 800; background: linear-gradient(135deg,#fff 30%,var(--accent) 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; letter-spacing:-1px; line-height:1.1; margin-bottom:10px; }
+  .tagline { font-size: 14px; color: var(--muted); font-family: 'Space Mono', monospace; }
+
+  /* STATS */
+  .stats { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 32px; }
+  .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 22px; text-align: center; min-width: 90px; }
+  .stat-num { font-size: 28px; font-weight: 800; font-family: 'Space Mono', monospace; display: block; line-height: 1; }
+  .stat-label { font-size: 11px; color: var(--muted); margin-top: 4px; letter-spacing: 1px; text-transform: uppercase; }
+
+  /* FILTERS */
+  .filters { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 28px; }
+  .filter-btn { font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 1px; padding: 6px 14px; border-radius: 6px; border: 1px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; transition: all 0.15s; text-transform: uppercase; }
+  .filter-btn:hover { border-color: var(--border2); color: var(--text); }
+  .filter-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  /* GRID */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .cat { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; transition: all 0.2s; position: relative; overflow: hidden; }
+  .cat::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--cat-color, var(--accent)); }
+  .cat:hover { border-color: var(--border2); transform: translateY(-2px); }
+  .cat-header { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .cat-icon { font-size: 20px; }
+  .cat-name { font-size: 14px; font-weight: 700; color: var(--cat-color, var(--accent)); flex: 1; }
+  .cat-count { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--muted); background: var(--surface2); padding: 2px 8px; border-radius: 20px; }
+  .item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; margin-bottom: 5px; cursor: pointer; transition: all 0.15s; border: 1px solid transparent; }
+  .item:hover { background: var(--surface2); border-color: var(--border); }
+  .item.is-done { opacity: 0.45; }
+  .item.is-done .item-name { text-decoration: line-through; }
+  .item.hidden { display: none; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; transition: background 0.2s; }
+  .dot-done { background: var(--done); }
+  .dot-inprogress { background: var(--wip); animation: blink 1.4s infinite; }
+  .dot-todo { background: var(--todo); }
+  .dot-idea { background: var(--idea); }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  .item-name { font-size: 13px; flex: 1; line-height: 1.3; }
+  .diff { font-size: 10px; font-family: 'Space Mono', monospace; padding: 2px 7px; border-radius: 4px; flex-shrink: 0; }
+  .diff-easy { background: #052e1c; color: #6ee7b7; }
+  .diff-medium { background: #3d1f05; color: #fcd34d; }
+  .diff-hard { background: #2d0f4e; color: #c4b5fd; }
+  .progress { margin-top: 14px; height: 2px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .progress-bar { height: 100%; background: var(--cat-color, var(--accent)); border-radius: 99px; transition: width 0.4s; }
+  .progress-label { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--muted); margin-top: 5px; text-align: right; }
+  .add-item-btn { display: block; width: 100%; margin-top: 10px; padding: 7px; background: transparent; border: 1px dashed var(--border); border-radius: 8px; color: var(--muted); font-family: 'Syne', sans-serif; font-size: 12px; cursor: pointer; transition: all 0.15s; }
+  .add-item-btn:hover { border-color: var(--border2); color: var(--text); background: var(--surface2); }
+
+  /* MODAL */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 200; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--surface); border: 1px solid var(--border2); border-radius: 18px; padding: 28px; width: 360px; max-width: 95vw; animation: pop 0.18s ease; }
+  @keyframes pop { from{transform:scale(0.94);opacity:0} to{transform:scale(1);opacity:1} }
+  .modal-title { font-size: 16px; font-weight: 800; color: var(--accent); margin-bottom: 18px; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 5px; letter-spacing: 1px; text-transform: uppercase; font-family: 'Space Mono', monospace; }
+  .field input, .field select { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; color: var(--text); font-family: 'Syne', sans-serif; font-size: 13px; outline: none; transition: border-color 0.15s; }
+  .field input:focus, .field select:focus { border-color: var(--accent); }
+  .field select option { background: var(--surface2); }
+  .modal-btns { display: flex; gap: 10px; margin-top: 6px; }
+  .btn-cancel { flex: 1; padding: 10px; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; color: var(--muted); cursor: pointer; font-family: 'Syne', sans-serif; font-size: 13px; }
+  .btn-confirm { flex: 2; padding: 10px; background: var(--accent); border: none; border-radius: 8px; color: #fff; cursor: pointer; font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; }
+  .btn-confirm:hover { opacity: 0.85; }
+  .add-cat-wrap { display: flex; justify-content: center; margin-top: 20px; }
+  .add-cat-btn { font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 2px; padding: 10px 24px; border-radius: 8px; border: 1px dashed var(--border); background: transparent; color: var(--muted); cursor: pointer; transition: all 0.15s; text-transform: uppercase; }
+  .add-cat-btn:hover { border-color: var(--accent); color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">🚀</div>
+    <div class="login-title">NexusHub</div>
+    <div class="login-sub">// ROADMAP ACCESS</div>
+    <input class="login-input" id="pwd-input" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')tryLogin()">
+    <button class="login-btn" onclick="tryLogin()">Accéder</button>
+    <div class="login-error" id="login-error"></div>
+  </div>
+</div>
+
+<!-- SAVE INDICATOR -->
+<div id="save-indicator">💾 Sauvegarde...</div>
+
+<header>
+  <div class="logo">Roadmap</div>
+  <h1>NexusHub</h1>
+  <p class="tagline">// Clique sur un item pour changer son statut</p>
+</header>
+
+<div class="stats">
+  <div class="stat"><span class="stat-num" id="s-done" style="color:var(--done)">0</span><div class="stat-label">✅ Terminé</div></div>
+  <div class="stat"><span class="stat-num" id="s-wip" style="color:var(--wip)">0</span><div class="stat-label">🔄 En cours</div></div>
+  <div class="stat"><span class="stat-num" id="s-todo" style="color:var(--muted)">0</span><div class="stat-label">📋 À faire</div></div>
+  <div class="stat"><span class="stat-num" id="s-idea" style="color:var(--idea)">0</span><div class="stat-label">💡 Idées</div></div>
+</div>
+
+<div class="filters">
+  <button class="filter-btn active" onclick="setFilter('all',this)">Tout</button>
+  <button class="filter-btn" onclick="setFilter('done',this)">✅ Terminé</button>
+  <button class="filter-btn" onclick="setFilter('inprogress',this)">🔄 En cours</button>
+  <button class="filter-btn" onclick="setFilter('todo',this)">📋 À faire</button>
+  <button class="filter-btn" onclick="setFilter('idea',this)">💡 Idées</button>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="add-cat-wrap">
+  <button class="add-cat-btn" onclick="openCatModal()">+ Nouvelle catégorie</button>
+</div>
+
+<!-- MODAL ITEM -->
+<div class="modal-overlay" id="item-modal">
+  <div class="modal">
+    <div class="modal-title">➕ Ajouter un élément</div>
+    <div class="field"><label>Nom</label><input id="m-name" placeholder="Ex: Système de tickets..."></div>
+    <div class="field"><label>Catégorie</label><select id="m-cat"></select></div>
+    <div class="field"><label>Statut</label>
+      <select id="m-status">
+        <option value="todo">📋 À faire</option>
+        <option value="inprogress">🔄 En cours</option>
+        <option value="idea">💡 Idée</option>
+        <option value="done">✅ Terminé</option>
+      </select>
+    </div>
+    <div class="field"><label>Difficulté</label>
+      <select id="m-diff">
+        <option value="easy">🟢 Facile</option>
+        <option value="medium">🟡 Moyen</option>
+        <option value="hard">🔴 Difficile</option>
+      </select>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal('item-modal')">Annuler</button>
+      <button class="btn-confirm" onclick="confirmAddItem()">Ajouter</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CATEGORIE -->
+<div class="modal-overlay" id="cat-modal">
+  <div class="modal">
+    <div class="modal-title">📁 Nouvelle catégorie</div>
+    <div class="field"><label>Nom</label><input id="c-name" placeholder="Ex: Notifications..."></div>
+    <div class="field"><label>Icône (emoji)</label><input id="c-icon" placeholder="🔔" maxlength="2"></div>
+    <div class="field"><label>Couleur</label>
+      <select id="c-color">
+        <option value="#7c6dfa">🟣 Violet</option>
+        <option value="#38bdf8">🔵 Bleu</option>
+        <option value="#34d399">🟢 Vert</option>
+        <option value="#fbbf24">🟡 Jaune</option>
+        <option value="#f87171">🔴 Rouge</option>
+        <option value="#fb923c">🟠 Orange</option>
+        <option value="#e879f9">🩷 Rose</option>
+      </select>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal('cat-modal')">Annuler</button>
+      <button class="btn-confirm" onclick="confirmAddCat()">Créer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── MOT DE PASSE ──────────────────────────────────────────────────────────────
+const PASSWORD = 'nexus2025';
+
+function tryLogin() {
+  const val = document.getElementById('pwd-input').value;
+  if (val === PASSWORD) {
+    document.getElementById('login-screen').style.display = 'none';
+    loadData();
+  } else {
+    document.getElementById('login-error').textContent = '❌ Mot de passe incorrect';
+    document.getElementById('pwd-input').value = '';
+    document.getElementById('pwd-input').focus();
+  }
+}
+
+// ── DONNÉES PAR DÉFAUT ────────────────────────────────────────────────────────
+const DEFAULT_CATS = [
+  { name:'Bot Discord', icon:'🤖', color:'#7c6dfa', items:[
+    { name:'Commandes slash (35+)', status:'done', diff:'hard' },
+    { name:'Système de niveaux XP', status:'done', diff:'medium' },
+    { name:'Économie (pièces, daily)', status:'done', diff:'medium' },
+    { name:'Modération auto anti-spam', status:'todo', diff:'medium' },
+    { name:'Musique avec audio réel', status:'todo', diff:'hard' },
+    { name:'Commandes personnalisées', status:'idea', diff:'easy' },
+  ]},
+  { name:'Site Web', icon:'🌐', color:'#38bdf8', items:[
+    { name:'API membres en ligne', status:'done', diff:'easy' },
+    { name:'API infos serveur', status:'done', diff:'easy' },
+    { name:'Page d\'accueil NexusHub', status:'inprogress', diff:'medium' },
+    { name:'Dashboard stats serveur', status:'todo', diff:'hard' },
+    { name:'Page classement XP', status:'todo', diff:'medium' },
+    { name:'Auth Discord OAuth2', status:'idea', diff:'hard' },
+  ]},
+  { name:'Modération', icon:'🔨', color:'#fb923c', items:[
+    { name:'Ban / Kick / Timeout', status:'done', diff:'easy' },
+    { name:'Avertissements', status:'done', diff:'easy' },
+    { name:'Logs de modération', status:'done', diff:'easy' },
+    { name:'Auto-mod anti-flood', status:'todo', diff:'medium' },
+    { name:'Filtre de mots interdits', status:'idea', diff:'medium' },
+  ]},
+  { name:'Économie', icon:'💰', color:'#34d399', items:[
+    { name:'Système de pièces', status:'done', diff:'easy' },
+    { name:'Daily & Travail', status:'done', diff:'easy' },
+    { name:'Machine à sous', status:'done', diff:'easy' },
+    { name:'Boutique de rôles', status:'todo', diff:'medium' },
+    { name:'Système de banque', status:'idea', diff:'medium' },
+    { name:'Paris entre membres', status:'idea', diff:'hard' },
+  ]},
+  { name:'Communauté', icon:'👥', color:'#e879f9', items:[
+    { name:'Message de bienvenue', status:'done', diff:'easy' },
+    { name:'Sondages & Giveaways', status:'done', diff:'easy' },
+    { name:'Rôles automatiques', status:'todo', diff:'medium' },
+    { name:'Système de tickets', status:'idea', diff:'hard' },
+    { name:'Événements planifiés', status:'idea', diff:'medium' },
+  ]},
+  { name:'Sécurité', icon:'🔒', color:'#f87171', items:[
+    { name:'Blacklist utilisateurs', status:'done', diff:'easy' },
+    { name:'Anti-raid', status:'todo', diff:'hard' },
+    { name:'Vérification captcha', status:'idea', diff:'hard' },
+    { name:'Logs d\'audit', status:'todo', diff:'medium' },
+  ]},
+];
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let cats = [];
+let activeFilter = 'all';
+let targetCat = 0;
+const NEXT = { done:'inprogress', inprogress:'todo', todo:'idea', idea:'done' };
+const STORAGE_KEY = 'nexushub_roadmap_v1';
+
+// ── SAUVEGARDE LOCALE (partagée via URL hash en bonus) ────────────────────────
+function loadData() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    cats = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(DEFAULT_CATS));
+  } catch(e) {
+    cats = JSON.parse(JSON.stringify(DEFAULT_CATS));
+  }
+  render();
+}
+
+let saveTimeout = null;
+function saveData() {
+  const ind = document.getElementById('save-indicator');
+  ind.textContent = '💾 Sauvegarde...';
+  ind.className = 'saving';
+  clearTimeout(saveTimeout);
+  saveTimeout = setTimeout(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cats));
+      ind.textContent = '✅ Sauvegardé';
+      ind.className = 'saved';
+      setTimeout(() => { ind.className = ''; }, 2000);
+    } catch(e) {
+      ind.textContent = '❌ Erreur';
+      ind.className = 'saved';
+    }
+  }, 600);
+}
+
+// ── RENDER ────────────────────────────────────────────────────────────────────
+function render() {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  let nd=0, nw=0, nt=0, ni=0;
+
+  cats.forEach((cat, ci) => {
+    const done = cat.items.filter(i=>i.status==='done').length;
+    const pct = cat.items.length ? Math.round(done/cat.items.length*100) : 0;
+    nd += cat.items.filter(i=>i.status==='done').length;
+    nw += cat.items.filter(i=>i.status==='inprogress').length;
+    nt += cat.items.filter(i=>i.status==='todo').length;
+    ni += cat.items.filter(i=>i.status==='idea').length;
+
+    const div = document.createElement('div');
+    div.className = 'cat';
+    div.style.setProperty('--cat-color', cat.color);
+
+    const itemsHTML = cat.items.map((item, ii) => {
+      const hidden = activeFilter !== 'all' && item.status !== activeFilter ? 'hidden' : '';
+      return `<div class="item ${item.status==='done'?'is-done':''} ${hidden}" onclick="cycleStatus(${ci},${ii})" title="Clic → changer statut">
+        <div class="dot dot-${item.status}"></div>
+        <span class="item-name">${item.name}</span>
+        <span class="diff diff-${item.diff}">${item.diff==='easy'?'Facile':item.diff==='medium'?'Moyen':'Dur'}</span>
+      </div>`;
+    }).join('');
+
+    div.innerHTML = `
+      <div class="cat-header">
+        <span class="cat-icon">${cat.icon}</span>
+        <span class="cat-name">${cat.name}</span>
+        <span class="cat-count">${done}/${cat.items.length}</span>
+      </div>
+      ${itemsHTML}
+      <div class="progress"><div class="progress-bar" style="width:${pct}%"></div></div>
+      <div class="progress-label">${pct}%</div>
+      <button class="add-item-btn" onclick="openItemModal(${ci})">+ Ajouter</button>
+    `;
+    grid.appendChild(div);
+  });
+
+  document.getElementById('s-done').textContent = nd;
+  document.getElementById('s-wip').textContent = nw;
+  document.getElementById('s-todo').textContent = nt;
+  document.getElementById('s-idea').textContent = ni;
+}
+
+function cycleStatus(ci, ii) {
+  cats[ci].items[ii].status = NEXT[cats[ci].items[ii].status];
+  render(); saveData();
+}
+
+function setFilter(f, btn) {
+  activeFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+function openItemModal(ci) {
+  targetCat = ci;
+  const sel = document.getElementById('m-cat');
+  sel.innerHTML = cats.map((c,i)=>`<option value="${i}"${i===ci?' selected':''}>${c.icon} ${c.name}</option>`).join('');
+  document.getElementById('m-name').value = '';
+  document.getElementById('item-modal').classList.add('open');
+}
+
+function confirmAddItem() {
+  const name = document.getElementById('m-name').value.trim();
+  if (!name) { document.getElementById('m-name').focus(); return; }
+  const ci = parseInt(document.getElementById('m-cat').value);
+  cats[ci].items.push({ name, status: document.getElementById('m-status').value, diff: document.getElementById('m-diff').value });
+  closeModal('item-modal'); render(); saveData();
+}
+
+function openCatModal() {
+  document.getElementById('c-name').value = '';
+  document.getElementById('c-icon').value = '';
+  document.getElementById('cat-modal').classList.add('open');
+}
+
+function confirmAddCat() {
+  const name = document.getElementById('c-name').value.trim();
+  if (!name) { document.getElementById('c-name').focus(); return; }
+  cats.push({ name, icon: document.getElementById('c-icon').value.trim() || '📁', color: document.getElementById('c-color').value, items: [] });
+  closeModal('cat-modal'); render(); saveData();
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', e => { if (e.target === el) el.classList.remove('open'); });
+});
+
+document.getElementById('pwd-input').focus();
+</script>
+</body>
+</html>
